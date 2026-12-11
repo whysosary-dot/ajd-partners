@@ -359,7 +359,7 @@ function spark(r){
   if(bi>=0){var x=(bi/(n-1)*W).toFixed(1);mk='<line x1="'+x+'" x2="'+x+'" y1="0" y2="'+H+'" stroke="#98a2b3" stroke-dasharray="2 2"/>'}
   return'<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+mk+'<polyline fill="none" stroke="'+col+'" stroke-width="1.2" points="'+p.join(" ")+'"/></svg>';
 }
-var COLS=[["name","종목",0],["",  "연초 이후",0],["price","현재가",1],["chg","등락",1],["ref","기준일",0],["ret","기준일 이후",1],["ex","KOSPI 대비",1],["weight","비중",1],["mcap","시총",1],["per","PER",1],["cns","추정PER",1],["pbr","PBR",1],["div","배당",1],["foreign","외인",1],["pos","52주 위치",0],["a20","20/60일선",0],["mentions","언급",1]];
+var COLS=[["name","종목",0],["ret","기준일 이후",1],["ex","KOSPI 대비",1],["ref","기준일",0],["","연초 이후",0],["price","현재가",1],["chg","등락",1],["weight","비중",1],["mcap","시총",1],["per","PER",1],["cns","추정PER",1],["pbr","PBR",1],["div","배당",1],["foreign","외인",1],["pos","52주 위치",0],["a20","20/60일선",0],["mentions","언급",1]];
 function head(){
   var hasW=ROWS.some(function(r){return r.weight!=null});
   document.getElementById("thead").innerHTML="<tr>"+COLS.filter(function(c){return c[0]!=="weight"||hasW}).map(function(c){
@@ -375,8 +375,9 @@ function table(){
   document.getElementById("tbody").innerHTML=R.map(function(r){
     var kind=r.kinds.indexOf("pf")>=0?'<i class="tag r" style="font-style:normal">보유</i> ':r.kinds.indexOf("voted")>=0?'<i class="tag b" style="font-style:normal">편입 이력</i> ':r.pick?'<i class="tag" style="font-style:normal">발표</i> ':"";
     var h='<tr class="r" data-c="'+r.code+'"><td class="nm"><b>'+kind+esc(r.name)+'</b><small>'+r.code+" · "+esc(r.m.mkt||"")+" · "+esc(r.sector)+'</small></td>'+
+      '<td class="n '+cls(r.ret)+'"><b>'+pct(r.ret)+'</b></td><td class="n '+cls(r.ex)+'">'+pct(r.ex)+'</td>'+
+      '<td class="num dim" style="text-align:left">'+dash(r.baseDate||r.ref)+'</td>'+
       '<td>'+spark(r)+'</td><td class="n"><b>'+f0(r.price)+'</b></td><td class="n '+cls(r.chg)+'">'+pct(r.chg)+'</td>'+
-      '<td class="num dim" style="text-align:left">'+dash(r.baseDate||r.ref)+'</td><td class="n '+cls(r.ret)+'"><b>'+pct(r.ret)+'</b></td><td class="n '+cls(r.ex)+'">'+pct(r.ex)+'</td>'+
       (hasW?'<td class="n">'+(r.weight!=null?f1(r.weight,"%"):"–")+'</td>':"")+
       '<td class="n">'+cap(r.mcap)+'</td><td class="n">'+f1(r.per)+'</td><td class="n">'+f1(r.cns)+'</td><td class="n">'+f2(r.pbr)+'</td><td class="n">'+f1(r.div,"%")+'</td><td class="n">'+f1(r.foreign,"%")+'</td>'+
       '<td>'+(r.pos!=null?'<span class="bar52"><i style="left:calc('+(r.pos*100).toFixed(0)+'% - 1.5px)"></i></span> <span class="num dim">'+Math.round(r.pos*100)+'</span>':"–")+'</td>'+
