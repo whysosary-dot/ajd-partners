@@ -120,6 +120,17 @@ tbody tr.r:hover{background:#f5f7fb}
 .links a{font-size:11.5px;margin-right:10px;color:var(--down)}
 #hold td,#hold th{padding:6px 12px}#hold th{position:static;cursor:default}#hold tr:last-child td{border-bottom:0}
 #votes td,#votes th{padding:0;text-align:center;height:27px;border:1px solid var(--panel)}#votes th{position:static;cursor:default;background:var(--panel);font-size:10.5px}#votes td.nm{text-align:left;padding:0 12px;font-weight:600;white-space:nowrap}#votes td.c{font-weight:700;font-variant-numeric:tabular-nums;font-size:12px;min-width:44px}#votes tr.ret td{font-size:11px;font-variant-numeric:tabular-nums;font-weight:600;border-top:1px solid var(--line)}
+.ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ncard{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:11px 12px;min-width:0;cursor:pointer}
+.ncard.hit{border-color:#d9a441;box-shadow:inset 3px 0 0 #d9a441}
+.ncard .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ncard .hd b{font-size:14px}.ncard .hd .px{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+.ncard dl{margin:0}.ncard dt{font-size:10.5px;font-weight:700;color:var(--dim);margin-top:7px}.ncard dd{margin:1px 0 0;font-size:12.5px;line-height:1.55}
+.ncard dd.none{color:var(--faint)}
+.ruler{position:relative;height:38px;margin:12px 6px 2px}.ruler .ln{position:absolute;left:0;right:0;top:9px;height:3px;background:var(--line);border-radius:2px}
+.ruler i{position:absolute;top:3px;width:3px;height:15px;margin-left:-1px;border-radius:1px}.ruler span{position:absolute;top:21px;font-size:10px;white-space:nowrap;transform:translateX(-50%);color:var(--dim)}
+.ruler .cur{top:0;width:11px;height:11px;margin-left:-5px;top:5px;border-radius:50%;background:var(--navy);border:2px solid #fff;box-shadow:0 0 0 1px var(--navy)}
+.ngroup{font-size:12px;font-weight:700;margin:14px 0 7px}.ngroup small{font-weight:500;color:var(--dim)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:4px}
 .tile{border-radius:3px;padding:7px 8px;cursor:pointer;min-height:58px;line-height:1.3}
 .tile b{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -139,7 +150,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
 </div></div>
 <div class="rule"></div>
 <nav><div class="in">
-  <a href="#overview">개요</a><a href="#fund">펀드</a><a href="#perf">발표 종목 성과</a><a href="#sold">매도 후 추적</a><a href="#earn">실적·컨센서스</a><a href="#signals">발표·언급 종목 점검</a><a href="#list">종목</a>
+  <a href="#overview">개요</a><a href="#fund">펀드</a><a href="#notes">아이디어 노트</a><a href="#perf">발표 종목 성과</a><a href="#sold">매도 후 추적</a><a href="#earn">실적·컨센서스</a><a href="#signals">발표·언급 종목 점검</a><a href="#list">종목</a>
 </div></nav>
 
 <div class="wrap">
@@ -158,6 +169,11 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
     <div class="panel" style="margin-top:12px"><h3>수익 기여도 <small>펀드 누적 수익률을 종목별로 나눈 것 · 단위 %p (시작 자산 대비) · 매도 종목은 확정 손익과 배당, 보유 종목은 현재가 기준 평가손익</small>
       <span class="lg"><i style="background:#0b1730"></i>매도 확정 <i style="background:#7f8db0"></i>보유 중(평가)</span></h3>
       <div class="pad"><div class="chartbox" style="height:320px"><canvas id="contrib"></canvas></div><div id="contribNote" style="font-size:12.5px;line-height:1.7;margin-top:10px"></div></div></div>
+  </section>
+
+  <section class="sec" id="notes">
+    <h2>아이디어 노트 <small>발표 자료에서 뽑은 투자 아이디어·매수 조건·매도 조건 · 가격 조건은 현재가와 매일 자동 비교</small></h2>
+    <div class="panel"><div class="pad"><div id="noteSum" style="font-size:12.5px"></div><div id="noteBody"></div></div></div>
   </section>
 
   <section class="sec" id="perf">
@@ -497,8 +513,8 @@ function detail(r){
       kv("20일선",f0(r.ma20))+kv("60일선",f0(r.ma60))+kv("기준일 이후 고점 대비",pct(r.fromPeak))+kv("기준가",f0(r.base))+
       (fl?kv("외국인 "+fl.n+"일",f0(fl.foreign)+"주")+kv("기관 "+fl.n+"일",f0(fl.inst)+"주"):"")+
       (r.pick?kv("발표",dash(r.ref).slice(0,7))+kv("투표 편입",r.voted.length?esc(r.voted.join(", ")):"없음"):"")+kv("첫 언급",r.first?dash(r.first):"–")+kv("최근 언급",esc(r.last||"–"))+'</div>'+
-    (r.pick&&r.fixedBase?'<div class="dim" style="font-size:11.5px;margin-bottom:8px">기준가 '+f0(r.fixedBase)+'원은 기존 스터디 시트의 값입니다.</div>':"")+(p.thesis?'<div class="thesis"><span>투자 논리'+(p.view?" · "+esc(p.view):"")+'</span>'+esc(p.thesis)+'</div>':"")+
-    (p.kill?'<div class="thesis k"><span>틀렸다고 볼 조건</span>'+esc(p.kill)+'</div>':"")+
+    (r.pick&&r.fixedBase?'<div class="dim" style="font-size:11.5px;margin-bottom:8px">기준가 '+f0(r.fixedBase)+'원은 기존 스터디 시트의 값입니다.</div>':"")+((p.idea||p.thesis)?'<div class="thesis"><span>투자 아이디어'+(p.view?" · "+esc(p.view):"")+'</span>'+esc(p.idea||p.thesis)+'</div>':"")+(p.buy?'<div class="thesis"><span>매수 조건</span>'+esc(p.buy)+'</div>':"")+
+    ((p.sell||p.kill)?'<div class="thesis k"><span>매도 조건</span>'+esc(p.sell||p.kill)+'</div>':"")+
     '<div class="chartbox" style="height:130px"><canvas id="dq"></canvas></div>'+
     '<div class="links" style="margin-top:8px"><a target="_blank" rel="noopener" href="https://m.stock.naver.com/domestic/stock/'+r.code+'/total">네이버 증권</a>'+
     '<a target="_blank" rel="noopener" href="https://dart.fss.or.kr/dsab001/main.do?autoSearch=true&textCrpNm='+r.code+'">DART 공시</a>'+
@@ -529,7 +545,30 @@ function controls(){
 }
 document.getElementById("search").oninput=function(e){query=e.target.value;table()};
 
-function start(d,m){D=d;M=m;build();quotes();kpis();signals();charts();extra();controls();table()}
+function notes(){
+  var P=ROWS.filter(function(r){return r.pick});
+  function nt(r){var p=r.pick;return{idea:p.idea||p.thesis||"",buy:p.buy||"",sell:p.sell||p.kill||"",bp:+p.buy_px||null,tp:+p.target_px||null,sp:+p.stop_px||null,date:p.note_date||""}}
+  var has=[],none=[];P.forEach(function(r){var n=nt(r);r.note=n;(n.idea||n.buy||n.sell?has:none).push(r)});
+  has.forEach(function(r){var n=r.note,held=r.status==="보유",done=r.status==="편입 후 매도";r.hits=[];
+    if(!held&&!done&&n.bp&&r.price<=n.bp)r.hits.push(["매수가 도달","g"]);
+    if(held&&n.tp&&r.price>=n.tp)r.hits.push(["목표가 도달","w"]);
+    if(held&&n.sp&&r.price<=n.sp)r.hits.push(["손절가 도달","w"])});
+  function ruler(r){var n=r.note,pts=[];if(n.sp)pts.push([n.sp,"손절 ","#b08968"]);if(n.bp)pts.push([n.bp,"매수 ","#0e7a4b"]);if(n.tp)pts.push([n.tp,"목표 ","#5b5f97"]);if(!pts.length)return"";
+    var v=pts.map(function(x){return x[0]}).concat([r.price]),lo=Math.min.apply(null,v),hi=Math.max.apply(null,v),pad=(hi-lo)*0.12||hi*0.05;lo-=pad;hi+=pad;function x(a){return((a-lo)/(hi-lo)*100).toFixed(1)}
+    return'<div class="ruler"><div class="ln"></div>'+pts.map(function(q){return'<i style="left:'+x(q[0])+'%;background:'+q[2]+'"></i><span style="left:'+x(q[0])+'%">'+q[1]+f0(q[0])+'</span>'}).join("")+'<i class="cur" style="left:'+x(r.price)+'%" title="현재가 '+f0(r.price)+'원"></i></div>'}
+  function card(r){var n=r.note;function dd(t){return t?'<dd>'+esc(t)+'</dd>':'<dd class="none">자료에 없음</dd>'}
+    return'<div class="ncard'+(r.hits.length?" hit":"")+'" data-code="'+r.code+'"><div class="hd"><b>'+esc(r.name)+'</b>'+r.hits.map(function(h){return'<span class="tag '+h[1]+'">'+h[0]+'</span>'}).join("")+
+      '<span class="px">'+f0(r.price)+'원 <span class="'+cls(r.ret)+'">'+pct(r.ret)+'</span></span></div><dl><dt>투자 아이디어</dt>'+dd(n.idea)+'<dt>매수 조건</dt>'+dd(n.buy)+'<dt>매도 조건</dt>'+dd(n.sell)+'</dl>'+ruler(r)+
+      (n.date?'<div class="dim" style="font-size:10.5px;margin-top:6px">자료 기준 '+esc(n.date)+'</div>':"")+'</div>'}
+  var G=[["보유 중","매도 조건과 목표가·손절가를 봅니다",function(r){return r.status==="보유"}],["매수 대기 후보","발표했지만 아직 사지 않은 종목 · 매수 조건이 맞으면 표시됩니다",function(r){return r.status!=="보유"&&r.status!=="편입 후 매도"}],["매도 종료","판 종목의 당시 판단을 남겨 둡니다",function(r){return r.status==="편입 후 매도"}]];
+  var h="";G.forEach(function(g){var L=has.filter(g[2]).sort(function(a,b){return b.hits.length-a.hits.length});if(!L.length)return;h+='<div class="ngroup">'+g[0]+' '+L.length+' <small>'+g[1]+'</small></div><div class="ncards">'+L.map(card).join("")+'</div>'});
+  if(none.length)h+='<div class="dim" style="font-size:12px;margin-top:'+(has.length?14:4)+'px"><b>자료 미등록 '+none.length+'종목</b> · '+none.map(function(r){return esc(r.name)}).join(", ")+'</div>';
+  var hit=has.filter(function(r){return r.hits.length});
+  document.getElementById("noteSum").innerHTML=has.length?'등록 '+has.length+'종목 · 조건 도달 <b>'+hit.length+'</b>종목'+(hit.length?' ('+hit.map(function(r){return esc(r.name)+" "+r.hits.map(function(x){return x[0]}).join("·")}).join(", ")+')':''):'발표 자료를 올려 주시면 종목마다 투자 아이디어, 매수 조건, 매도 조건을 짧게 요약해 카드로 채웁니다. 자료에 매수가·목표가·손절가가 숫자로 있으면 현재가와 비교해 조건에 닿은 종목을 맨 앞에 표시합니다.';
+  document.getElementById("noteBody").innerHTML=h;
+  document.getElementById("noteBody").addEventListener("click",function(e){var c=e.target.closest(".ncard");if(!c)return;var t=document.querySelector('.tile[data-c="'+c.getAttribute("data-code")+'"]');if(t)t.click()});
+}
+function start(d,m){D=d;M=m;build();quotes();kpis();signals();charts();extra();controls();table();notes()}
 if(window.__AJD){FH=window.__AJD.fh||[];CH=window.__AJD.ch||[];start(window.__AJD.data,window.__AJD.market)}
 else Promise.all(["data.json","market.json","fund_history.json"].map(function(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}))
   .then(function(a){FH=a[2]||[];return fetch("consensus_history.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(c){CH=c||[];start(a[0],a[1])})}).catch(function(e){document.querySelector(".wrap").innerHTML='<div class="panel empty">데이터를 불러오지 못했습니다 ('+esc(e.message)+')</div>'});
