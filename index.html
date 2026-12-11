@@ -155,6 +155,9 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
       <div class="panel"><h3>월별 수익률 <small>펀드와 KOSPI · 막대에 올리면 그 달의 투표 결과가 보입니다 · 연한 막대는 투표 없이 보유만 한 달</small></h3><div class="pad"><div class="chartbox" style="height:330px"><canvas id="monthly"></canvas></div></div></div>
       <div class="panel"><h3>월별 투표 결과 <small>칸의 숫자는 득표수 · 득표 상위 3개가 그 달의 포트폴리오</small></h3><div class="scroll"><table id="votes"></table></div></div>
     </div>
+    <div class="panel" style="margin-top:12px"><h3>수익 기여도 <small>펀드 누적 수익률을 종목별로 나눈 것 · 단위 %p (시작 자산 대비) · 매도 종목은 확정 손익과 배당, 보유 종목은 현재가 기준 평가손익</small>
+      <span class="lg"><i style="background:#0b1730"></i>매도 확정 <i style="background:#7f8db0"></i>보유 중(평가)</span></h3>
+      <div class="pad"><div class="chartbox" style="height:320px"><canvas id="contrib"></canvas></div><div id="contribNote" style="font-size:12.5px;line-height:1.7;margin-top:10px"></div></div></div>
   </section>
 
   <section class="sec" id="perf">
@@ -388,6 +391,22 @@ function extra(){
   function clip(v,lo,hi){return v==null?null:Math.max(lo,Math.min(hi,v))}
   function pp(v){return v==null?"–":(v>0?"+":"")+v.toFixed(1)+"%"}
   var grid={color:"#eceff4"},lg={position:"top",align:"end",labels:{boxWidth:10,boxHeight:10}},xt={grid:{display:false},ticks:{autoSkip:false,maxRotation:55,minRotation:55,font:{size:10.5}}};
+
+  (function(){var F=D.fund||{},C=[];
+    (F.realized||[]).forEach(function(x){C.push({name:x.name,p:x.p,div:x.div_p||0,held:false})});
+    (F.holdings||[]).forEach(function(h){var m=M.stocks[h.code];if(!m||h.cost_p==null)return;var i=m.d.indexOf(F.asof),v=F.index_asof*h.w/100*(i>=0&&m.price?m.price/m.c[i]:1);C.push({name:h.name,p:v-h.cost_p,div:0,held:true})});
+    var box=document.getElementById("contrib");if(!C.length||!FH.length){box.parentNode.style.display="none";document.getElementById("contribNote").textContent="매매 기록이 쌓이면 여기에 종목별 기여도가 그려집니다.";return}
+    var tot=FH[FH.length-1][1]-FH[0][1],sum=C.reduce(function(s,x){return s+x.p},0),etc=tot-sum;
+    C.sort(function(a,b){return b.p-a.p});var L=C.slice();if(Math.abs(etc)>=0.05)L.push({name:"기타",p:etc,div:0,etc:true});
+    function sg(v){return(v>0?"+":"")+v.toFixed(1)+"%p"}
+    new Chart(box,{type:"bar",data:{labels:L.map(function(x){return x.name}),datasets:[{data:L.map(function(x){return x.p}),backgroundColor:L.map(function(x){return x.etc?"#d5dbe7":x.held?"#7f8db0":"#0b1730"})}]},
+      options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var x=L[c.dataIndex];return x.etc?"종목으로 나뉘지 않는 차이 "+sg(x.p):(x.held?"보유 중 · 평가손익 ":"매도 확정 ")+sg(x.p)+(x.div?" (그중 배당 "+sg(x.div)+")":"")}}}},
+        scales:{x:xt,y:{grid:{color:function(c){return c.tick.value===0?"#8b93a5":"#eceff4"}},ticks:{callback:function(v){return v+"%p"}}}}}});
+    var re=C.filter(function(x){return!x.held}),he=C.filter(function(x){return x.held}),rs=re.reduce(function(s,x){return s+x.p},0),hs=he.reduce(function(s,x){return s+x.p},0);
+    var best=C[0],worst=C[C.length-1];
+    document.getElementById("contribNote").innerHTML="<b>펀드 "+sg(tot)+"</b> = 매도 확정 "+sg(rs)+" ("+re.length+"종목) + 보유 평가 "+sg(hs)+" ("+he.length+"종목)"+(Math.abs(etc)>=0.05?" + 기타 "+sg(etc):"")+
+      "<br>가장 많이 번 종목은 "+best.name+" "+sg(best.p)+", 가장 많이 깎은 종목은 "+worst.name+" "+sg(worst.p)+"입니다."+
+      (Math.abs(etc)>=0.05?" <span class='dim'>기타는 기록된 종목별 손익 합계와 펀드 수익률의 차이로, 시트에 종목별로 적히지 않은 금액입니다.</span>":"")})();
 
   var S=P.filter(function(r){return r.after!=null}).sort(function(a,b){return b.after-a.after});
   new Chart(document.getElementById("soldChart"),{type:"bar",data:{labels:S.map(function(r){return r.name}),datasets:[
