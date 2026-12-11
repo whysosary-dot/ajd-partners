@@ -551,28 +551,28 @@ function notes(){
   function nt(r){var p=r.pick;return{idea:p.idea||p.thesis||"",buy:p.buy||"",sell:p.sell||p.kill||"",bp:+p.buy_px||null,tp:+p.target_px||null,sp:+p.stop_px||null,date:p.note_date||""}}
   var has=[],none=[];P.forEach(function(r){var n=nt(r);r.note=n;(n.idea||n.buy||n.sell?has:none).push(r)});
   has.forEach(function(r){var n=r.note,held=r.status==="보유",done=r.status==="편입 후 매도";r.hits=[];
-    if(!held&&!done&&n.bp&&r.price<=n.bp)r.hits.push(["매수가 도달","g"]);
+    if(!held&&n.bp&&r.price<=n.bp)r.hits.push(["매수가 도달","g"]);
     if(held&&n.tp&&r.price>=n.tp)r.hits.push(["목표가 도달","w"]);
     if(held&&n.sp&&r.price<=n.sp)r.hits.push(["손절가 도달","w"])});
   function ruler(r){var n=r.note,pts=[];if(n.sp)pts.push([n.sp,"손절 ","#b08968"]);if(n.bp)pts.push([n.bp,"매수 ","#0e7a4b"]);if(n.tp)pts.push([n.tp,"목표 ","#5b5f97"]);if(!pts.length)return"";
     var v=pts.map(function(x){return x[0]}).concat([r.price]),lo=Math.min.apply(null,v),hi=Math.max.apply(null,v),pad=(hi-lo)*0.12||hi*0.05;lo-=pad;hi+=pad;function x(a){return((a-lo)/(hi-lo)*100).toFixed(1)}
     return'<div class="ruler"><div class="ln"></div>'+pts.map(function(q){return'<i style="left:'+x(q[0])+'%;background:'+q[2]+'"></i><span style="left:'+x(q[0])+'%">'+q[1]+f0(q[0])+'</span>'}).join("")+'<i class="cur" style="left:'+x(r.price)+'%" title="현재가 '+f0(r.price)+'원"></i></div>'}
   function card(r){var n=r.note;function dd(t){return t?'<dd>'+esc(t)+'</dd>':'<dd class="none">자료에 없음</dd>'}
-    return'<div class="ncard'+(r.hits.length?" hit":"")+'" data-code="'+r.code+'"><div class="hd"><b>'+esc(r.name)+'</b>'+r.hits.map(function(h){return'<span class="tag '+h[1]+'">'+h[0]+'</span>'}).join("")+
+    return'<div class="ncard'+(r.hits.length?" hit":"")+'" data-code="'+r.code+'"><div class="hd"><b>'+esc(r.name)+'</b>'+(r.status==="편입 후 매도"?'<span class="tag">매도 이력</span>':"")+r.hits.map(function(h){return'<span class="tag '+h[1]+'">'+h[0]+'</span>'}).join("")+
       '<span class="px">'+f0(r.price)+'원 <span class="'+cls(r.ret)+'">'+pct(r.ret)+'</span></span></div><dl><div class="blk"><dt>투자 아이디어</dt>'+dd(n.idea)+'</div><div class="blk b"><dt>매수 조건</dt>'+dd(n.buy)+'</div><div class="blk s"><dt>매도 조건</dt>'+dd(n.sell)+'</div></dl>'+ruler(r)+
       (n.date?'<div class="dim" style="font-size:10.5px;margin-top:6px">자료 기준 '+esc(n.date)+'</div>':"")+'</div>'}
-  var G=[["보유 중","매도 조건과 목표가·손절가를 봅니다",function(r){return r.status==="보유"}],["매수 대기 후보","발표했지만 아직 사지 않은 종목 · 매수 조건이 맞으면 표시됩니다",function(r){return r.status!=="보유"&&r.status!=="편입 후 매도"}],["매도 종료","판 종목의 당시 판단을 남겨 둡니다",function(r){return r.status==="편입 후 매도"}]];
-  G.forEach(function(g,i){g[3]=["hold","cand","done"][i]});
+  var G=[["보유 중","매도 조건과 목표가·손절가를 봅니다",function(r){return r.status==="보유"}],["후보","발표했지만 지금 들고 있지 않은 종목 · 팔았던 종목도 다시 후보 · 매수 조건이 맞으면 표시됩니다",function(r){return r.status!=="보유"}]];
+  G.forEach(function(g,i){g[3]=["hold","cand"][i]});
   var h="";G.forEach(function(g){var L=has.filter(g[2]).sort(function(a,b){return b.hits.length-a.hits.length});if(!L.length)return;h+='<div class="ngrp" data-g="'+g[3]+'"><div class="ngroup">'+g[0]+' '+L.length+' <small>'+g[1]+'</small></div><div class="ncards">'+L.map(card).join("")+'</div></div>'});
   if(none.length)h+='<div class="dim" style="font-size:12px;margin-top:'+(has.length?14:4)+'px"><b>자료 미등록 '+none.length+'종목</b> · '+none.map(function(r){return esc(r.name)}).join(", ")+'</div>';
   var hit=has.filter(function(r){return r.hits.length});
   document.getElementById("noteSum").innerHTML=has.length?'등록 '+has.length+'종목 · 조건 도달 <b>'+hit.length+'</b>종목'+(hit.length?' ('+hit.map(function(r){return esc(r.name)+" "+r.hits.map(function(x){return x[0]}).join("·")}).join(", ")+')':''):'발표 자료를 올려 주시면 종목마다 투자 아이디어, 매수 조건, 매도 조건을 짧게 요약해 카드로 채웁니다. 자료에 매수가·목표가·손절가가 숫자로 있으면 현재가와 비교해 조건에 닿은 종목을 맨 앞에 표시합니다.';
   document.getElementById("noteBody").innerHTML=h;
   var NF=document.getElementById("noteFilter"),cnt={all:has.length};G.forEach(function(g){cnt[g[3]]=has.filter(g[2]).length});
-  if(has.length){NF.innerHTML=[["all","전체"],["hold","보유"],["cand","후보"],["done","매도 종료"]].map(function(x,i){return'<button class="chip'+(i?"":" on")+'" data-f="'+x[0]+'">'+x[1]+' '+cnt[x[0]]+'</button>'}).join("");
+  if(has.length){NF.innerHTML=[["all","전체"],["hold","보유"],["cand","후보"]].map(function(x,i){return'<button class="chip'+(i?"":" on")+'" data-f="'+x[0]+'">'+x[1]+' '+cnt[x[0]]+'</button>'}).join("");
     NF.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;var f=b.getAttribute("data-f");[].forEach.call(NF.children,function(c){c.classList.toggle("on",c===b)});
       var any=false;[].forEach.call(document.querySelectorAll("#noteBody .ngrp"),function(g){var on=f==="all"||g.getAttribute("data-g")===f;g.style.display=on?"":"none";if(on)any=true});
-      var em=document.getElementById("noteEmpty");if(!em){em=document.createElement("div");em.id="noteEmpty";em.className="dim";em.style.cssText="font-size:12px;margin-top:12px";document.getElementById("noteBody").appendChild(em)}
+      var em=document.getElementById("noteEmpty");if(!em){em=document.createElement("div");em.id="noteEmpty";em.className="dim";em.style.cssText="font-size:12px;margin-top:12px";var nb=document.getElementById("noteBody");nb.insertBefore(em,nb.firstChild)}
       em.textContent=any?"":"이 구분에 등록된 자료가 아직 없습니다."})}
   document.getElementById("noteBody").addEventListener("click",function(e){var c=e.target.closest(".ncard");if(!c)return;var t=document.querySelector('.tile[data-c="'+c.getAttribute("data-code")+'"]');if(t)t.click()});
 }
