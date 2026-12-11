@@ -168,7 +168,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
       <div class="panel"><h3>월별 투표 결과 <small>칸의 숫자는 득표수 · 득표 상위 3개가 그 달의 포트폴리오</small></h3><div class="scroll"><table id="votes"></table></div></div>
     </div>
     <div class="panel" style="margin-top:12px"><h3>수익 기여도 <small>펀드 누적 수익률을 종목별로 나눈 것 · 단위 %p (시작 자산 대비) · 매도 종목은 확정 손익과 배당, 보유 종목은 현재가 기준 평가손익</small>
-      <span class="lg"><i style="background:#0b1730"></i>매도 확정 <i style="background:#7f8db0"></i>보유 중(평가)</span></h3>
+      <span class="lg"><i style="background:#c2417c"></i>매도 확정 <i style="background:#efa9c8"></i>보유 중(평가)</span></h3>
       <div class="pad"><div class="chartbox" style="height:320px"><canvas id="contrib"></canvas></div><div id="contribNote" style="font-size:12.5px;line-height:1.7;margin-top:10px"></div></div></div>
   </section>
 
@@ -416,7 +416,7 @@ function extra(){
     var tot=FH[FH.length-1][1]-FH[0][1],sum=C.reduce(function(s,x){return s+x.p},0),etc=tot-sum;
     C.sort(function(a,b){return b.p-a.p});var L=C.slice();if(Math.abs(etc)>=0.05)L.push({name:"기타",p:etc,div:0,etc:true});
     function sg(v){return(v>0?"+":"")+v.toFixed(1)+"%p"}
-    new Chart(box,{type:"bar",data:{labels:L.map(function(x){return x.name}),datasets:[{data:L.map(function(x){return x.p}),backgroundColor:L.map(function(x){return x.etc?"#d5dbe7":x.held?"#7f8db0":"#0b1730"})}]},
+    new Chart(box,{type:"bar",data:{labels:L.map(function(x){return x.name}),datasets:[{data:L.map(function(x){return x.p}),backgroundColor:L.map(function(x){return x.etc?"#f6dfe9":x.held?"#efa9c8":"#c2417c"})}]},
       options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var x=L[c.dataIndex];return x.etc?"종목으로 나뉘지 않는 차이 "+sg(x.p):(x.held?"보유 중 · 평가손익 ":"매도 확정 ")+sg(x.p)+(x.div?" (그중 배당 "+sg(x.div)+")":"")}}}},
         scales:{x:xt,y:{grid:{color:function(c){return c.tick.value===0?"#8b93a5":"#eceff4"}},ticks:{callback:function(v){return v+"%p"}}}}}});
     var re=C.filter(function(x){return!x.held}),he=C.filter(function(x){return x.held}),rs=re.reduce(function(s,x){return s+x.p},0),hs=he.reduce(function(s,x){return s+x.p},0);
