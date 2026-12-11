@@ -115,17 +115,18 @@ tbody tr.r:hover{background:#f5f7fb}
 .kv span{display:block;font-size:10.5px;color:var(--dim)}
 .kv b{font-size:13px;font-variant-numeric:tabular-nums}
 .thesis{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--navy);padding:8px 10px;margin-bottom:8px}
-.thesis.k{border-left-color:var(--warn)}
+.thesis.k{border-left-color:var(--warn)}.thesis.b{border-left-color:var(--ok)}
 .thesis span{display:block;font-size:10.5px;color:var(--dim);font-weight:700}
 .links a{font-size:11.5px;margin-right:10px;color:var(--down)}
 #hold td,#hold th{padding:6px 12px}#hold th{position:static;cursor:default}#hold tr:last-child td{border-bottom:0}
 #votes td,#votes th{padding:0;text-align:center;height:27px;border:1px solid var(--panel)}#votes th{position:static;cursor:default;background:var(--panel);font-size:10.5px}#votes td.nm{text-align:left;padding:0 12px;font-weight:600;white-space:nowrap}#votes td.c{font-weight:700;font-variant-numeric:tabular-nums;font-size:12px;min-width:44px}#votes tr.ret td{font-size:11px;font-variant-numeric:tabular-nums;font-weight:600;border-top:1px solid var(--line)}
 .ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .ncard{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:11px 12px;min-width:0;cursor:pointer}
-.ncard.hit{border-color:#d9a441;box-shadow:inset 3px 0 0 #d9a441}
+.ncard.hit{border-color:#d9a441;box-shadow:0 0 0 1px #d9a441}
 .ncard .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .ncard .hd b{font-size:14px}.ncard .hd .px{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
-.ncard dl{margin:0}.ncard dt{font-size:10.5px;font-weight:700;color:var(--dim);margin-top:7px}.ncard dd{margin:1px 0 0;font-size:12.5px;line-height:1.55}
+.ncard dl{margin:0}.ncard .blk{border-left:3px solid var(--navy);background:var(--panel2);padding:6px 9px;margin-top:6px}.ncard .blk.b{border-left-color:var(--ok)}.ncard .blk.s{border-left-color:var(--warn)}
+.ncard dt{font-size:10.5px;font-weight:700;color:var(--dim)}.ncard dd{margin:1px 0 0;font-size:12.5px;line-height:1.55}
 .ncard dd.none{color:var(--faint)}
 .ruler{position:relative;height:38px;margin:12px 6px 2px}.ruler .ln{position:absolute;left:0;right:0;top:9px;height:3px;background:var(--line);border-radius:2px}
 .ruler i{position:absolute;top:3px;width:3px;height:15px;margin-left:-1px;border-radius:1px}.ruler span{position:absolute;top:21px;font-size:10px;white-space:nowrap;transform:translateX(-50%);color:var(--dim)}
@@ -513,7 +514,7 @@ function detail(r){
       kv("20일선",f0(r.ma20))+kv("60일선",f0(r.ma60))+kv("기준일 이후 고점 대비",pct(r.fromPeak))+kv("기준가",f0(r.base))+
       (fl?kv("외국인 "+fl.n+"일",f0(fl.foreign)+"주")+kv("기관 "+fl.n+"일",f0(fl.inst)+"주"):"")+
       (r.pick?kv("발표",dash(r.ref).slice(0,7))+kv("투표 편입",r.voted.length?esc(r.voted.join(", ")):"없음"):"")+kv("첫 언급",r.first?dash(r.first):"–")+kv("최근 언급",esc(r.last||"–"))+'</div>'+
-    (r.pick&&r.fixedBase?'<div class="dim" style="font-size:11.5px;margin-bottom:8px">기준가 '+f0(r.fixedBase)+'원은 기존 스터디 시트의 값입니다.</div>':"")+((p.idea||p.thesis)?'<div class="thesis"><span>투자 아이디어'+(p.view?" · "+esc(p.view):"")+'</span>'+esc(p.idea||p.thesis)+'</div>':"")+(p.buy?'<div class="thesis"><span>매수 조건</span>'+esc(p.buy)+'</div>':"")+
+    (r.pick&&r.fixedBase?'<div class="dim" style="font-size:11.5px;margin-bottom:8px">기준가 '+f0(r.fixedBase)+'원은 기존 스터디 시트의 값입니다.</div>':"")+((p.idea||p.thesis)?'<div class="thesis"><span>투자 아이디어'+(p.view?" · "+esc(p.view):"")+'</span>'+esc(p.idea||p.thesis)+'</div>':"")+(p.buy?'<div class="thesis b"><span>매수 조건</span>'+esc(p.buy)+'</div>':"")+
     ((p.sell||p.kill)?'<div class="thesis k"><span>매도 조건</span>'+esc(p.sell||p.kill)+'</div>':"")+
     '<div class="chartbox" style="height:130px"><canvas id="dq"></canvas></div>'+
     '<div class="links" style="margin-top:8px"><a target="_blank" rel="noopener" href="https://m.stock.naver.com/domestic/stock/'+r.code+'/total">네이버 증권</a>'+
@@ -558,7 +559,7 @@ function notes(){
     return'<div class="ruler"><div class="ln"></div>'+pts.map(function(q){return'<i style="left:'+x(q[0])+'%;background:'+q[2]+'"></i><span style="left:'+x(q[0])+'%">'+q[1]+f0(q[0])+'</span>'}).join("")+'<i class="cur" style="left:'+x(r.price)+'%" title="현재가 '+f0(r.price)+'원"></i></div>'}
   function card(r){var n=r.note;function dd(t){return t?'<dd>'+esc(t)+'</dd>':'<dd class="none">자료에 없음</dd>'}
     return'<div class="ncard'+(r.hits.length?" hit":"")+'" data-code="'+r.code+'"><div class="hd"><b>'+esc(r.name)+'</b>'+r.hits.map(function(h){return'<span class="tag '+h[1]+'">'+h[0]+'</span>'}).join("")+
-      '<span class="px">'+f0(r.price)+'원 <span class="'+cls(r.ret)+'">'+pct(r.ret)+'</span></span></div><dl><dt>투자 아이디어</dt>'+dd(n.idea)+'<dt>매수 조건</dt>'+dd(n.buy)+'<dt>매도 조건</dt>'+dd(n.sell)+'</dl>'+ruler(r)+
+      '<span class="px">'+f0(r.price)+'원 <span class="'+cls(r.ret)+'">'+pct(r.ret)+'</span></span></div><dl><div class="blk"><dt>투자 아이디어</dt>'+dd(n.idea)+'</div><div class="blk b"><dt>매수 조건</dt>'+dd(n.buy)+'</div><div class="blk s"><dt>매도 조건</dt>'+dd(n.sell)+'</div></dl>'+ruler(r)+
       (n.date?'<div class="dim" style="font-size:10.5px;margin-top:6px">자료 기준 '+esc(n.date)+'</div>':"")+'</div>'}
   var G=[["보유 중","매도 조건과 목표가·손절가를 봅니다",function(r){return r.status==="보유"}],["매수 대기 후보","발표했지만 아직 사지 않은 종목 · 매수 조건이 맞으면 표시됩니다",function(r){return r.status!=="보유"&&r.status!=="편입 후 매도"}],["매도 종료","판 종목의 당시 판단을 남겨 둡니다",function(r){return r.status==="편입 후 매도"}]];
   G.forEach(function(g,i){g[3]=["hold","cand","done"][i]});
