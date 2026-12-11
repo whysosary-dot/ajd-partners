@@ -139,7 +139,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
 </div></div>
 <div class="rule"></div>
 <nav><div class="in">
-  <a href="#overview">개요</a><a href="#fund">펀드</a><a href="#perf">발표 종목 성과</a><a href="#sold">매도 후 추적</a><a href="#earn">실적·컨센서스</a><a href="#signals">카카오톡 언급 종목 점검</a><a href="#list">종목</a>
+  <a href="#overview">개요</a><a href="#fund">펀드</a><a href="#perf">발표 종목 성과</a><a href="#sold">매도 후 추적</a><a href="#earn">실적·컨센서스</a><a href="#signals">발표·언급 종목 점검</a><a href="#list">종목</a>
 </div></nav>
 
 <div class="wrap">
@@ -177,7 +177,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
   </section>
 
   <section class="sec" id="signals">
-    <h2>카카오톡 언급 종목 점검 <small>2026년 대화에서 언급된 종목을 가격 기준으로 본 강세·경고 · 타일을 누르면 아래 표에서 그 종목이 열립니다</small></h2>
+    <h2>발표 및 카카오톡 언급 종목 점검 <small>발표 종목과 2026년 대화에서 언급된 종목을 가격 기준으로 본 강세·경고 · 타일을 누르면 아래 표에서 그 종목이 열립니다</small></h2>
     <div class="panel">
       <h3>신호 지도 <small>강세 조건 수 − 경고 조건 수로 색을 정함</small>
         <span class="lg"><i style="background:#1543c7"></i>경고 3 <i style="background:#6f8fe6"></i>2 <i style="background:#c5d2f6"></i>1 <i style="background:#eef0f4"></i>중립 <i style="background:#f3b9bf"></i>강세 1 <i style="background:#cf1f2e"></i>2</span></h3>
@@ -271,7 +271,7 @@ function kpis(){
   var P=ROWS.filter(function(r){return r.pick&&r.ret!=null});
   var st=navStats()||{},ap=avg(P.map(function(r){return r.ret}));
   var beat=P.length?P.filter(function(r){return r.ex>0}).length/P.length:null;
-  var WL=ROWS.filter(function(r){return r.kinds.indexOf("watch")>=0}),bad=WL.filter(function(r){return flags(r).bad.length>=2}).length;
+  var WL=ROWS,bad=WL.filter(function(r){return flags(r).bad.length>=2}).length;
   function k(l,v,s,c){return'<div class="kpi"><div class="l">'+l+'</div><div class="v '+(c||"")+'">'+v+'</div><div class="s">'+s+'</div></div>'}
   document.getElementById("kpis").innerHTML=
     k("펀드 누적 수익률",pct(st.ret),"2025-01-02 이후",cls(st.ret))+
@@ -279,7 +279,7 @@ function kpis(){
     k("펀드 MDD",pct(st.mdd),"현재 고점 대비 "+pct(st.fromPeak),"down")+
     k("발표 종목 평균",pct(ap),"기준일 이후 · "+P.length+"종목",cls(ap))+
     k("KOSPI 이긴 종목",(beat==null?"–":Math.round(beat*100)+"%"),"발표 "+P.length+"종목 중 "+P.filter(function(r){return r.ex>0}).length+"종목")+
-    k("경고 종목",bad,"카카오톡 언급 "+WL.length+"종목 중 조건 2개 이상",bad?"up":"");
+    k("경고 종목",bad,"발표·언급 "+WL.length+"종목 중 조건 2개 이상",bad?"up":"");
 }
 
 function flags(r){
@@ -294,7 +294,7 @@ function flags(r){
 function score(r){var f=flags(r);return f.good.length-f.bad.length}
 function sigColor(sc){return sc<=-3?["#1543c7","#fff"]:sc===-2?["#6f8fe6","#fff"]:sc===-1?["#c5d2f6","#10151f"]:sc===0?["#eef0f4","#10151f"]:sc===1?["#f3b9bf","#10151f"]:["#cf1f2e","#fff"]}
 function signals(){
-  var W=ROWS.filter(function(r){return r.kinds.indexOf("watch")>=0});
+  var W=ROWS.slice();
   var R=W.slice().sort(function(a,b){return score(b)-score(a)||(b.ret||0)-(a.ret||0)});
   document.getElementById("tiles").innerHTML=R.map(function(r){var f=flags(r),c=sigColor(score(r)),m=[];
     if(r.a20&&r.a60&&r.ma20>r.ma60)m.push("정");if(r.pos!=null&&r.pos>=0.85)m.push("신");
@@ -400,12 +400,12 @@ function extra(){
   E.sort(function(a,b){return(b.yoy==null?-1e9:b.yoy)-(a.yoy==null?-1e9:a.yoy)});
   new Chart(document.getElementById("earnChart"),{type:"bar",data:{labels:E.map(function(e){return e.r.name}),datasets:[
     {label:"최근 분기 QoQ (실제)",data:E.map(function(e){return clip(e.yoy,-100,200)}),backgroundColor:"#0b1730"},
-    {label:"다음 분기 컨센서스 QoQ",data:E.map(function(e){return clip(e.nq,-100,200)}),backgroundColor:"#2a9d8f"}]},
+    {label:"다음 분기 컨센서스 QoQ",data:E.map(function(e){return clip(e.nq,-100,200)}),backgroundColor:"#d9a441"}]},
     options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{label:function(c){var e=E[c.dataIndex];return c.datasetIndex?"다음 분기("+e.n.k+") 컨센서스 "+f0(e.n.op)+"억 · QoQ "+pp(e.nq):"최근 분기("+e.l.k+") 영업이익 "+f0(e.l.op)+"억 · 직전 분기 "+(e.b?f0(e.b.op)+"억":"–")+" · QoQ "+pp(e.yoy)}}}},
       scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}});
 
   var T=P.filter(function(r){return r.m.tp&&r.price}).map(function(r){return{r:r,g:(r.m.tp/r.price-1)*100}}).sort(function(a,b){return b.g-a.g});
-  new Chart(document.getElementById("tpChart"),{type:"bar",data:{labels:T.map(function(t){return t.r.name}),datasets:[{label:"목표주가 괴리",data:T.map(function(t){return t.g}),backgroundColor:T.map(function(t){return t.g>=0?"#2a9d8f":"#b08968"})}]},
+  new Chart(document.getElementById("tpChart"),{type:"bar",data:{labels:T.map(function(t){return t.r.name}),datasets:[{label:"목표주가 괴리",data:T.map(function(t){return t.g}),backgroundColor:T.map(function(t){return t.g>=0?"#5b5f97":"#b08968"})}]},
     options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var t=T[c.dataIndex];return"목표주가 평균 "+f0(t.r.m.tp)+"원 · 현재가 "+f0(t.r.price)+"원 · "+pp(t.g)}}}},
       scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}});
 
@@ -414,7 +414,7 @@ function extra(){
   else{var f=CH[0],z=CH[CH.length-1],V=[];P.forEach(function(r){var a=f.v[r.code],b=z.v[r.code];if(!a||!b)return;var tp=a[0]&&b[0]?(b[0]/a[0]-1)*100:null,op=a[1]>0&&b[1]!=null?(b[1]/a[1]-1)*100:null;if(tp==null&&op==null)return;V.push({r:r,tp:tp,op:op})});
     V.sort(function(a,b){return(b.op==null?-1e9:b.op)-(a.op==null?-1e9:a.op)});note.textContent=dash(f.d)+" → "+dash(z.d);document.getElementById("revBox").style.display="";
     new Chart(document.getElementById("revChart"),{type:"bar",data:{labels:V.map(function(v){return v.r.name}),datasets:[
-      {label:"다음 분기 영업이익 컨센서스",data:V.map(function(v){return v.op}),backgroundColor:"#0b1730"},{label:"목표주가 평균",data:V.map(function(v){return v.tp}),backgroundColor:"#2a9d8f"}]},
+      {label:"다음 분기 영업이익 컨센서스",data:V.map(function(v){return v.op}),backgroundColor:"#0b1730"},{label:"목표주가 평균",data:V.map(function(v){return v.tp}),backgroundColor:"#5b5f97"}]},
       options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{label:function(c){return c.dataset.label+" "+pp(c.parsed.y)}}}},scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}})}
 }
 
