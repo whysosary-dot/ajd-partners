@@ -170,7 +170,10 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
   <section class="sec" id="earn">
     <h2>실적·컨센서스 <small>발표 종목과 보유 종목 · 네이버 증권 분기 실적과 증권사 컨센서스</small></h2>
     <div class="g2e">
-      <div class="panel"><h3>분기 영업이익 <small>최근 확정 분기의 전분기 대비(실제)와 다음 분기 컨센서스의 전분기 대비 · 직전 분기가 적자면 빠짐</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="earnChart"></canvas></div></div></div>
+      <div class="panel"><h3>분기 영업이익 QoQ <small>전분기 대비 · 최근 확정 분기(실제)와 다음 분기(컨센서스) · 비교 분기가 적자면 빠짐</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="earnChart"></canvas></div></div></div>
+      <div class="panel"><h3>분기 영업이익 YoY <small>전년 같은 분기 대비 · 최근 확정 분기(실제)와 다음 분기(컨센서스) · 비교 분기가 적자면 빠짐</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="earnYoy"></canvas></div></div></div>
+    </div>
+    <div style="margin-top:12px">
       <div class="panel"><h3>목표주가 컨센서스 괴리 <small>증권사 목표주가 평균 ÷ 현재가 − 1 · 커버리지 없는 종목은 빠짐</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="tpChart"></canvas></div></div></div>
     </div>
     <div class="panel" style="margin-top:12px"><h3>컨센서스 변화 <small>첫 기록일 대비 다음 분기 영업이익 컨센서스와 목표주가 평균의 변화</small></h3><div class="pad"><div id="revNote" class="dim" style="font-size:12px"></div><div class="chartbox" id="revBox" style="height:300px;display:none"><canvas id="revChart"></canvas></div></div></div>
@@ -179,10 +182,11 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
   <section class="sec" id="signals">
     <h2>발표 및 카카오톡 언급 종목 점검 <small>발표 종목과 2026년 대화에서 언급된 종목을 가격 기준으로 본 강세·경고 · 타일을 누르면 아래 표에서 그 종목이 열립니다</small></h2>
     <div class="panel">
-      <h3>신호 지도 <small>강세 조건 수 − 경고 조건 수로 색을 정함</small>
-        <span class="lg"><i style="background:#1543c7"></i>경고 3 <i style="background:#6f8fe6"></i>2 <i style="background:#c5d2f6"></i>1 <i style="background:#eef0f4"></i>중립 <i style="background:#f3b9bf"></i>강세 1 <i style="background:#cf1f2e"></i>2</span></h3>
-      <div class="pad"><div class="tiles" id="tiles"></div>
-      <div class="dim" style="font-size:11.5px;margin-top:10px">경고: 기준가 -20% 이하(기) · 20/60일선 동시 이탈(선) · 52주 고점 대비 -40% 이하(고) &nbsp;|&nbsp; 강세: 20/60일선 위 정배열(정) · 52주 위치 85% 이상(신)</div></div>
+      <h3>신호 지도 <small>종목마다 아래 조건 5개를 확인해, 걸린 강세 조건 개수에서 걸린 경고 조건 개수를 뺀 점수로 색을 칠함</small>
+        <span class="lg"><i style="background:#1543c7"></i>−3 <i style="background:#6f8fe6"></i>−2 <i style="background:#c5d2f6"></i>−1 <i style="background:#eef0f4"></i>0 <i style="background:#f3b9bf"></i>+1 <i style="background:#cf1f2e"></i>+2</span></h3>
+      <div class="pad">
+      <div style="font-size:12px;line-height:1.7;margin-bottom:10px"><b>경고 조건 3개</b> (하나 걸릴 때마다 −1) : ① 기준가 대비 −20% 이하 <span class="dim">(타일의 "기")</span> · ② 20일선과 60일선을 모두 밑돎 <span class="dim">("선")</span> · ③ 52주 최고가 대비 −40% 이하 <span class="dim">("고")</span><br><b>강세 조건 2개</b> (하나 걸릴 때마다 +1) : ① 주가가 20·60일선 위에 있고 20일선이 60일선 위 <span class="dim">("정")</span> · ② 52주 가격 범위의 위쪽 15% 안 <span class="dim">("신")</span></div>
+      <div class="tiles" id="tiles"></div></div>
     </div>
     <div style="margin-top:12px">
       <div class="panel"><h3>추세 위치 <small>가로 60일선 대비, 세로 20일선 대비 이격 · 오른쪽 위가 강세, 왼쪽 아래가 이탈</small></h3><div class="pad"><div class="chartbox" style="height:480px"><canvas id="trend"></canvas></div></div></div>
@@ -404,6 +408,16 @@ function extra(){
     options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{label:function(c){var e=E[c.dataIndex];return c.datasetIndex?"다음 분기("+e.n.k+") 컨센서스 "+f0(e.n.op)+"억 · QoQ "+pp(e.nq):"최근 분기("+e.l.k+") 영업이익 "+f0(e.l.op)+"억 · 직전 분기 "+(e.b?f0(e.b.op)+"억":"–")+" · QoQ "+pp(e.yoy)}}}},
       scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}});
 
+  var Y=[];P.forEach(function(r){var q=r.m.q||[],a=q.filter(function(x){return!x.e});if(!a.length)return;var l=a[a.length-1],n=q.filter(function(x){return x.e})[0];
+    function ago(x){if(!x)return null;var k=String(+x.k-100);return a.filter(function(z){return z.k===k})[0]||null}
+    var lb=ago(l),nb=ago(n),ay=lb&&lb.op>0&&l.op!=null?(l.op/lb.op-1)*100:null,ny=nb&&nb.op>0&&n.op!=null?(n.op/nb.op-1)*100:null;if(ay==null&&ny==null)return;Y.push({r:r,l:l,lb:lb,n:n,nb:nb,ay:ay,ny:ny})});
+  Y.sort(function(a,b){return(b.ay==null?-1e9:b.ay)-(a.ay==null?-1e9:a.ay)});
+  new Chart(document.getElementById("earnYoy"),{type:"bar",data:{labels:Y.map(function(e){return e.r.name}),datasets:[
+    {label:"최근 분기 YoY (실제)",data:Y.map(function(e){return clip(e.ay,-100,300)}),backgroundColor:"#0b1730"},
+    {label:"다음 분기 컨센서스 YoY",data:Y.map(function(e){return clip(e.ny,-100,300)}),backgroundColor:"#d9a441"}]},
+    options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{label:function(c){var e=Y[c.dataIndex];return c.datasetIndex?"다음 분기("+e.n.k+") 컨센서스 "+f0(e.n.op)+"억 · 1년 전 "+(e.nb?f0(e.nb.op)+"억":"–")+" · YoY "+pp(e.ny):"최근 분기("+e.l.k+") 영업이익 "+f0(e.l.op)+"억 · 1년 전 "+(e.lb?f0(e.lb.op)+"억":"–")+" · YoY "+pp(e.ay)}}}},
+      scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}});
+
   var T=P.filter(function(r){return r.m.tp&&r.price}).map(function(r){return{r:r,g:(r.m.tp/r.price-1)*100}}).sort(function(a,b){return b.g-a.g});
   new Chart(document.getElementById("tpChart"),{type:"bar",data:{labels:T.map(function(t){return t.r.name}),datasets:[{label:"목표주가 괴리",data:T.map(function(t){return t.g}),backgroundColor:T.map(function(t){return t.g>=0?"#5b5f97":"#b08968"})}]},
     options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var t=T[c.dataIndex];return"목표주가 평균 "+f0(t.r.m.tp)+"원 · 현재가 "+f0(t.r.price)+"원 · "+pp(t.g)}}}},
@@ -483,8 +497,8 @@ function drawDetail(r){
   var q=(m.q||[]).slice(-6);
   if(q.length)detQ=new Chart(document.getElementById("dq"),{type:"bar",data:{labels:q.map(function(x){return x.k.slice(2,4)+"."+x.k.slice(4)+(x.e?"E":"")}),datasets:[
     {label:"매출(억)",data:q.map(function(x){return x.rev}),backgroundColor:q.map(function(x){return x.e?"#d5dbe7":"#b8c2d6"}),yAxisID:"y"},
-    {label:"영업이익(억)",data:q.map(function(x){return x.op}),backgroundColor:q.map(function(x){return x.e?"#7f8db0":"#0b1730"}),yAxisID:"y1"}]},
-    options:{maintainAspectRatio:false,plugins:{legend:{position:"top",align:"end",labels:{boxWidth:10,boxHeight:10}}},scales:{x:{grid:{display:false}},y:{display:false},y1:{display:false}}}});
+    {label:"영업이익(억)",data:q.map(function(x){return x.op}),backgroundColor:q.map(function(x){return x.e?"#7f8db0":"#0b1730"}),yAxisID:"y"}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:"top",align:"end",labels:{boxWidth:10,boxHeight:10}},tooltip:{callbacks:{label:function(c){return c.dataset.label.replace("(억)","")+" "+f0(c.parsed.y)+"억"}}}},scales:{x:{grid:{display:false}},y:{grid:{color:function(c){return c.tick.value===0?"#8b93a5":"#eceff4"}},ticks:{maxTicksLimit:5,font:{size:10},callback:function(v){return v.toLocaleString()}}}}}});
 }
 function controls(){
   var seg=[["pick","발표 종목"],["voted","편입 이력"],["pf","현재 보유"],["watch","워치리스트"],["all","전체"]];
