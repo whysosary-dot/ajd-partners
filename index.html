@@ -60,7 +60,15 @@ nav a:hover{color:#fff;border-bottom-color:#fff}
 .g2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px}
 .g2r{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:12px}
 .g2e{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:900px){.g2,.g2e,.g2r{grid-template-columns:1fr}}
+.g2>*,.g2e>*,.g2r>*{min-width:0}
+@media(max-width:900px){.g2,.g2e,.g2r{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .wrap{padding:10px 10px 50px}.top .in{padding:8px 10px;gap:8px}.quotes{margin-left:0;gap:10px}nav .in{padding:0 4px}
+  .pad{padding:8px}.chartbox{height:260px}.chartbox.tall{height:380px}
+  .panel>h3{flex-wrap:wrap}.lg{margin-left:0}
+  #votes{table-layout:fixed;width:100%}#votes th:first-child{width:80px}#votes td.nm{padding:0 6px;font-size:11px;overflow:hidden;text-overflow:ellipsis}#votes tr.ret td.nm{white-space:normal;font-size:9px;line-height:1.2}#votes td.c{min-width:0;font-size:11px}#votes th{font-size:9px}#votes tr.ret td{font-size:7.5px;letter-spacing:-.05em}
+  #hold td,#hold th{padding:6px 6px;font-size:11.5px}
+}
 .chartbox{position:relative;height:300px}
 .chartbox.tall{height:460px}
 
@@ -131,7 +139,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
 </div></div>
 <div class="rule"></div>
 <nav><div class="in">
-  <a href="#overview">개요</a><a href="#fund">펀드</a><a href="#perf">발표 종목 성과</a><a href="#signals">카카오톡 언급 종목 점검</a><a href="#list">종목</a>
+  <a href="#overview">개요</a><a href="#fund">펀드</a><a href="#perf">발표 종목 성과</a><a href="#sold">매도 후 추적</a><a href="#earn">실적·컨센서스</a><a href="#signals">카카오톡 언급 종목 점검</a><a href="#list">종목</a>
 </div></nav>
 
 <div class="wrap">
@@ -152,6 +160,20 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
   <section class="sec" id="perf">
     <h2>발표 종목 성과 <small>기준일 종가 대비 현재가와 같은 기간 KOSPI · 진한 막대는 투표로 편입된 적이 있는 종목</small></h2>
     <div class="panel"><div class="pad"><div class="chartbox tall"><canvas id="perfChart"></canvas></div></div></div>
+  </section>
+
+  <section class="sec" id="sold">
+    <h2>매도 후 추적 <small>펀드에서 판 종목이 그 뒤 어떻게 움직였는가 · 매도일은 투표에서 빠진 다음 달 첫 거래일로 추정</small></h2>
+    <div class="panel"><div class="pad"><div class="chartbox" style="height:340px"><canvas id="soldChart"></canvas></div><div id="soldNote" class="dim" style="font-size:12px;margin-top:8px"></div></div></div>
+  </section>
+
+  <section class="sec" id="earn">
+    <h2>실적·컨센서스 <small>발표 종목과 보유 종목 · 네이버 증권 분기 실적과 증권사 컨센서스</small></h2>
+    <div class="g2e">
+      <div class="panel"><h3>분기 영업이익 <small>최근 확정 분기의 전년 동기 대비, 다음 분기 컨센서스의 전분기 대비</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="earnChart"></canvas></div></div></div>
+      <div class="panel"><h3>목표주가 컨센서스 괴리 <small>증권사 목표주가 평균 ÷ 현재가 − 1 · 커버리지 없는 종목은 빠짐</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="tpChart"></canvas></div></div></div>
+    </div>
+    <div class="panel" style="margin-top:12px"><h3>컨센서스 변화 <small>첫 기록일 대비 다음 분기 영업이익 컨센서스와 목표주가 평균의 변화</small></h3><div class="pad"><div id="revNote" class="dim" style="font-size:12px"></div><div class="chartbox" id="revBox" style="height:300px;display:none"><canvas id="revChart"></canvas></div></div></div>
   </section>
 
   <section class="sec" id="signals">
@@ -182,6 +204,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
   <footer>
     시세·밸류에이션·분기 실적: 네이버 증권(비공식 API), 평일 장 마감 후 자동 갱신. PER·EPS는 네이버 표기 기준이며 추정 PER은 컨센서스가 있는 종목만 표시됩니다.<br>
     발표 종목의 기준일은 투표 결과를 반영해 매매하는 날이고 기준가는 그날 종가입니다. 2025년 종목은 기존 스터디 구글 시트에서 옮긴 것이라 기준가는 시트의 매수가, 기준일은 발표한 달의 첫 거래일입니다. 펀드 기준가와 투표 결과도 같은 시트에서 옮겼습니다. 월별 수익률은 2025년 8월까지 시트에 기록된 값이고(리밸런싱 시점 기준이라 달력 월말과 조금 다릅니다), 그 뒤는 일별 기준가의 월말 값으로 계산합니다. 2025년 9월 이후에는 투표가 없어 당시 편입 종목이 그대로 남아 있습니다.<br>
+    매도 후 추적의 매도일·매도가는 실제 체결 기록이 아니라 추정입니다(투표 상위 3개에서 빠진 다음 달 첫 거래일 종가). 보유 수익률은 보유 중이면 기준가 대비 현재가, 매도했으면 기준가 대비 추정 매도가입니다. 실적 발표 예정일은 자동으로 받을 수 있는 출처가 없어 표시하지 않습니다.<br>
     워치리스트의 언급 횟수와 첫 언급일은 2026년 스터디 대화에서 종목명·약칭을 문자열로 센 근사치입니다. 수익률은 기준일 종가 대비 단순 수익률이며 배당은 포함하지 않습니다.<br>
     이 페이지는 스터디 복기용 기록이며 투자 권유가 아닙니다.
   </footer>
@@ -190,7 +213,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 /*__INLINE__*/
-var D, M, FH = [], ROWS = [], view = "pick", sector = "", query = "", sortKey = "ret", sortDir = -1, openCode = null, detChart = null, detQ = null;
+var D, M, CH = [], FH = [], ROWS = [], view = "pick", sector = "", query = "", sortKey = "ret", sortDir = -1, openCode = null, detChart = null, detQ = null;
 var PAL = ["#0b1730","#cc0000","#0000a0","#5b6b8c","#e07a5f","#3d7ea6","#8d99ae","#b08968","#2a9d8f","#6d597a","#c9ada7","#457b9d","#adb5bd"];
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -351,6 +374,50 @@ function charts(){
 
 }
 
+function extra(){
+  var P=ROWS.filter(function(r){return r.pick});
+  P.forEach(function(r){var v=r.voted||[];if(!v.length||!r.base)return;
+    if(r.status==="보유"){r.hold=r.price/r.base-1;return}
+    var last=v[v.length-1],y=+last.slice(0,4),mo=+last.slice(5,7)+1;if(mo>12){mo=1;y++}
+    var i=idxOnOrAfter(r.m.d,""+y+(mo<10?"0":"")+mo+"01");if(i<0)return;
+    r.outPx=r.m.c[i];r.outDate=r.m.d[i];r.hold=r.outPx/r.base-1;r.after=r.price/r.outPx-1});
+  function clip(v,lo,hi){return v==null?null:Math.max(lo,Math.min(hi,v))}
+  function pp(v){return v==null?"–":(v>0?"+":"")+v.toFixed(1)+"%"}
+  var grid={color:"#eceff4"},lg={position:"top",align:"end",labels:{boxWidth:10,boxHeight:10}},xt={grid:{display:false},ticks:{autoSkip:false,maxRotation:55,minRotation:55,font:{size:10.5}}};
+
+  var S=P.filter(function(r){return r.after!=null}).sort(function(a,b){return b.after-a.after});
+  new Chart(document.getElementById("soldChart"),{type:"bar",data:{labels:S.map(function(r){return r.name}),datasets:[
+    {label:"보유 기간 (기준가→매도)",data:S.map(function(r){return clip(r.hold*100,-100,300)}),backgroundColor:"#b8c2d6"},
+    {label:"매도 후 (매도→현재)",data:S.map(function(r){return clip(r.after*100,-100,300)}),backgroundColor:"#0b1730"}]},
+    options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{title:function(t){var r=S[t[0].dataIndex];return r.name+" · 매도 추정 "+dash(r.outDate)+" "+f0(r.outPx)+"원"},
+      label:function(c){var r=S[c.dataIndex];return c.dataset.label+" "+pp((c.datasetIndex?r.after:r.hold)*100)}}}},
+      scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}});
+  var up=S.filter(function(r){return r.after>0});
+  document.getElementById("soldNote").textContent=S.length?"매도한 "+S.length+"종목 중 "+up.length+"종목이 매도 후 더 올랐습니다. 매도 후 수익률 평균 "+pct(avg(S.map(function(r){return r.after})))+", 중앙값 "+pct(S.map(function(r){return r.after}).sort(function(a,b){return a-b})[Math.floor(S.length/2)])+". 막대는 +300%에서 잘라 그렸고 실제 값은 막대에 올리면 보입니다.":"매도한 종목이 없습니다.";
+
+  var E=[];P.forEach(function(r){var q=r.m.q||[],a=q.filter(function(x){return!x.e});if(!a.length)return;var l=a[a.length-1],b=q.filter(function(x){return x.k===(+l.k.slice(0,4)-1)+l.k.slice(4)})[0],n=q.filter(function(x){return x.e})[0];
+    var yoy=b&&b.op>0&&l.op!=null?(l.op/b.op-1)*100:null,nq=n&&l.op>0&&n.op!=null?(n.op/l.op-1)*100:null;if(yoy==null&&nq==null)return;E.push({r:r,l:l,b:b,n:n,yoy:yoy,nq:nq})});
+  E.sort(function(a,b){return(b.yoy==null?-1e9:b.yoy)-(a.yoy==null?-1e9:a.yoy)});
+  new Chart(document.getElementById("earnChart"),{type:"bar",data:{labels:E.map(function(e){return e.r.name}),datasets:[
+    {label:"최근 분기 YoY",data:E.map(function(e){return clip(e.yoy,-100,200)}),backgroundColor:"#0b1730"},
+    {label:"다음 분기 컨센서스 QoQ",data:E.map(function(e){return clip(e.nq,-100,200)}),backgroundColor:"#2a9d8f"}]},
+    options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{label:function(c){var e=E[c.dataIndex];return c.datasetIndex?"다음 분기("+e.n.k+") 컨센서스 "+f0(e.n.op)+"억 · QoQ "+pp(e.nq):"최근 분기("+e.l.k+") 영업이익 "+f0(e.l.op)+"억 · YoY "+pp(e.yoy)}}}},
+      scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}});
+
+  var T=P.filter(function(r){return r.m.tp&&r.price}).map(function(r){return{r:r,g:(r.m.tp/r.price-1)*100}}).sort(function(a,b){return b.g-a.g});
+  new Chart(document.getElementById("tpChart"),{type:"bar",data:{labels:T.map(function(t){return t.r.name}),datasets:[{label:"목표주가 괴리",data:T.map(function(t){return t.g}),backgroundColor:T.map(function(t){return t.g>=0?"#2a9d8f":"#b08968"})}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var t=T[c.dataIndex];return"목표주가 평균 "+f0(t.r.m.tp)+"원 · 현재가 "+f0(t.r.price)+"원 · "+pp(t.g)}}}},
+      scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}});
+
+  var note=document.getElementById("revNote");
+  if(CH.length<2){note.textContent=(CH.length?dash(CH[0].d)+"부터":"오늘부터")+" 매일 장 마감 후 컨센서스를 기록합니다. 기록이 이틀 이상 쌓이면 여기에 변화가 그려집니다."}
+  else{var f=CH[0],z=CH[CH.length-1],V=[];P.forEach(function(r){var a=f.v[r.code],b=z.v[r.code];if(!a||!b)return;var tp=a[0]&&b[0]?(b[0]/a[0]-1)*100:null,op=a[1]>0&&b[1]!=null?(b[1]/a[1]-1)*100:null;if(tp==null&&op==null)return;V.push({r:r,tp:tp,op:op})});
+    V.sort(function(a,b){return(b.op==null?-1e9:b.op)-(a.op==null?-1e9:a.op)});note.textContent=dash(f.d)+" → "+dash(z.d);document.getElementById("revBox").style.display="";
+    new Chart(document.getElementById("revChart"),{type:"bar",data:{labels:V.map(function(v){return v.r.name}),datasets:[
+      {label:"다음 분기 영업이익 컨센서스",data:V.map(function(v){return v.op}),backgroundColor:"#0b1730"},{label:"목표주가 평균",data:V.map(function(v){return v.tp}),backgroundColor:"#2a9d8f"}]},
+      options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{label:function(c){return c.dataset.label+" "+pp(c.parsed.y)}}}},scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}})}
+}
+
 function spark(r){
   var c=r.m.c,d=r.m.d,n=c.length;if(n<5)return"";var W=96,H=26,lo=Math.min.apply(null,c),hi=Math.max.apply(null,c),sp=hi-lo||1,st=Math.max(1,Math.floor(n/60)),p=[];
   for(var i=0;i<n;i+=st)p.push((i/(n-1)*W).toFixed(1)+","+(H-2-(c[i]-lo)/sp*(H-4)).toFixed(1));
@@ -359,7 +426,7 @@ function spark(r){
   if(bi>=0){var x=(bi/(n-1)*W).toFixed(1);mk='<line x1="'+x+'" x2="'+x+'" y1="0" y2="'+H+'" stroke="#98a2b3" stroke-dasharray="2 2"/>'}
   return'<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+mk+'<polyline fill="none" stroke="'+col+'" stroke-width="1.2" points="'+p.join(" ")+'"/></svg>';
 }
-var COLS=[["name","종목",0],["ret","기준일 이후",1],["ex","KOSPI 대비",1],["ref","기준일",0],["","연초 이후",0],["price","현재가",1],["chg","등락",1],["weight","비중",1],["mcap","시총",1],["per","PER",1],["cns","추정PER",1],["pbr","PBR",1],["div","배당",1],["foreign","외인",1],["pos","52주 위치",0],["a20","20/60일선",0],["mentions","언급",1]];
+var COLS=[["name","종목",0],["ret","기준일 이후",1],["ex","KOSPI 대비",1],["hold","보유 수익률",1],["ref","기준일",0],["","연초 이후",0],["price","현재가",1],["chg","등락",1],["weight","비중",1],["mcap","시총",1],["per","PER",1],["cns","추정PER",1],["pbr","PBR",1],["div","배당",1],["foreign","외인",1],["pos","52주 위치",0],["a20","20/60일선",0],["mentions","언급",1]];
 function head(){
   var hasW=ROWS.some(function(r){return r.weight!=null});
   document.getElementById("thead").innerHTML="<tr>"+COLS.filter(function(c){return c[0]!=="weight"||hasW}).map(function(c){
@@ -375,7 +442,7 @@ function table(){
   document.getElementById("tbody").innerHTML=R.map(function(r){
     var kind=r.kinds.indexOf("pf")>=0?'<i class="tag r" style="font-style:normal">보유</i> ':r.kinds.indexOf("voted")>=0?'<i class="tag b" style="font-style:normal">편입 이력</i> ':r.pick?'<i class="tag" style="font-style:normal">발표</i> ':"";
     var h='<tr class="r" data-c="'+r.code+'"><td class="nm"><b>'+kind+esc(r.name)+'</b><small>'+r.code+" · "+esc(r.m.mkt||"")+" · "+esc(r.sector)+'</small></td>'+
-      '<td class="n '+cls(r.ret)+'"><b>'+pct(r.ret)+'</b></td><td class="n '+cls(r.ex)+'">'+pct(r.ex)+'</td>'+
+      '<td class="n '+cls(r.ret)+'"><b>'+pct(r.ret)+'</b></td><td class="n '+cls(r.ex)+'">'+pct(r.ex)+'</td>'+'<td class="n '+cls(r.hold)+'">'+(r.hold==null?"–":pct(r.hold)+(r.outPx?' <i class="tag" style="font-style:normal">매도</i>':""))+'</td>'+
       '<td class="num dim" style="text-align:left">'+dash(r.baseDate||r.ref)+'</td>'+
       '<td>'+spark(r)+'</td><td class="n"><b>'+f0(r.price)+'</b></td><td class="n '+cls(r.chg)+'">'+pct(r.chg)+'</td>'+
       (hasW?'<td class="n">'+(r.weight!=null?f1(r.weight,"%"):"–")+'</td>':"")+
@@ -429,10 +496,10 @@ function controls(){
 }
 document.getElementById("search").oninput=function(e){query=e.target.value;table()};
 
-function start(d,m){D=d;M=m;build();quotes();kpis();signals();charts();controls();table()}
-if(window.__AJD){FH=window.__AJD.fh||[];start(window.__AJD.data,window.__AJD.market)}
+function start(d,m){D=d;M=m;build();quotes();kpis();signals();charts();extra();controls();table()}
+if(window.__AJD){FH=window.__AJD.fh||[];CH=window.__AJD.ch||[];start(window.__AJD.data,window.__AJD.market)}
 else Promise.all(["data.json","market.json","fund_history.json"].map(function(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}))
-  .then(function(a){FH=a[2]||[];start(a[0],a[1])}).catch(function(e){document.querySelector(".wrap").innerHTML='<div class="panel empty">데이터를 불러오지 못했습니다 ('+esc(e.message)+')</div>'});
+  .then(function(a){FH=a[2]||[];return fetch("consensus_history.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(c){CH=c||[];start(a[0],a[1])})}).catch(function(e){document.querySelector(".wrap").innerHTML='<div class="panel empty">데이터를 불러오지 못했습니다 ('+esc(e.message)+')</div>'});
 </script>
 </body>
 </html>

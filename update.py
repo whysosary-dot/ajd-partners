@@ -84,6 +84,9 @@ def stock(code, today):
         v = num(info.get(src))
         if v is not None:
             o[k] = v
+    tp = num(((g or {}).get("consensusInfo") or {}).get("priceTargetMean"))
+    if tp:
+        o["tp"] = tp
     tr = (g or {}).get("dealTrendInfos") or []
     if tr:
         o["flow"] = {"n": len(tr[:5]), "foreign": sum(num(x.get("foreignerPureBuyQuant")) or 0 for x in tr[:5]),
@@ -114,6 +117,20 @@ def fund_index(data, out, today):
     p.write_text(json.dumps(hist, separators=(",", ":")))
 
 
+def cons_history(out):
+    """컨센서스 스냅샷을 날짜별로 쌓는다: {d, v:{code:[목표주가 평균, 다음 분기 영업이익 컨센서스(억), 추정 EPS]}}"""
+    p = BASE / "consensus_history.json"
+    hist = json.loads(p.read_text()) if p.exists() else []
+    d = out["index"]["KOSPI"]["d"][-1]
+    v = {}
+    for c, s in out["stocks"].items():
+        e = next((q["op"] for q in s.get("q") or [] if q.get("e")), None)
+        if s.get("tp") or e is not None or s.get("cns_eps"):
+            v[c] = [s.get("tp"), e, s.get("cns_eps")]
+    hist = [x for x in hist if x["d"] != d] + [{"d": d, "v": v}]
+    p.write_text(json.dumps(hist[-400:], separators=(",", ":")))
+
+
 def main():
     data = json.loads((BASE / "data.json").read_text(encoding="utf-8"))
     codes = []
@@ -142,6 +159,7 @@ def main():
         raise SystemExit(f"수집 실패가 많아 저장하지 않음: {fail}")
     (BASE / "market.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     fund_index(data, out, today)
+    cons_history(out)
     print(f"저장 {len(out['stocks'])}종목, 실패 {fail}, 기준 {out['asof']}")
 
 
