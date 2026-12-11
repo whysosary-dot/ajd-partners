@@ -173,7 +173,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
 
   <section class="sec" id="notes">
     <h2>아이디어 노트 <small>발표 자료에서 뽑은 투자 아이디어·매수 조건·매도 조건 · 가격 조건은 현재가와 매일 자동 비교</small></h2>
-    <div class="panel"><div class="pad"><div id="noteSum" style="font-size:12.5px"></div><div id="noteBody"></div></div></div>
+    <div class="panel"><div class="pad"><div id="noteSum" style="font-size:12.5px"></div><div id="noteFilter" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"></div><div id="noteBody"></div></div></div>
   </section>
 
   <section class="sec" id="perf">
@@ -561,11 +561,18 @@ function notes(){
       '<span class="px">'+f0(r.price)+'원 <span class="'+cls(r.ret)+'">'+pct(r.ret)+'</span></span></div><dl><dt>투자 아이디어</dt>'+dd(n.idea)+'<dt>매수 조건</dt>'+dd(n.buy)+'<dt>매도 조건</dt>'+dd(n.sell)+'</dl>'+ruler(r)+
       (n.date?'<div class="dim" style="font-size:10.5px;margin-top:6px">자료 기준 '+esc(n.date)+'</div>':"")+'</div>'}
   var G=[["보유 중","매도 조건과 목표가·손절가를 봅니다",function(r){return r.status==="보유"}],["매수 대기 후보","발표했지만 아직 사지 않은 종목 · 매수 조건이 맞으면 표시됩니다",function(r){return r.status!=="보유"&&r.status!=="편입 후 매도"}],["매도 종료","판 종목의 당시 판단을 남겨 둡니다",function(r){return r.status==="편입 후 매도"}]];
-  var h="";G.forEach(function(g){var L=has.filter(g[2]).sort(function(a,b){return b.hits.length-a.hits.length});if(!L.length)return;h+='<div class="ngroup">'+g[0]+' '+L.length+' <small>'+g[1]+'</small></div><div class="ncards">'+L.map(card).join("")+'</div>'});
+  G.forEach(function(g,i){g[3]=["hold","cand","done"][i]});
+  var h="";G.forEach(function(g){var L=has.filter(g[2]).sort(function(a,b){return b.hits.length-a.hits.length});if(!L.length)return;h+='<div class="ngrp" data-g="'+g[3]+'"><div class="ngroup">'+g[0]+' '+L.length+' <small>'+g[1]+'</small></div><div class="ncards">'+L.map(card).join("")+'</div></div>'});
   if(none.length)h+='<div class="dim" style="font-size:12px;margin-top:'+(has.length?14:4)+'px"><b>자료 미등록 '+none.length+'종목</b> · '+none.map(function(r){return esc(r.name)}).join(", ")+'</div>';
   var hit=has.filter(function(r){return r.hits.length});
   document.getElementById("noteSum").innerHTML=has.length?'등록 '+has.length+'종목 · 조건 도달 <b>'+hit.length+'</b>종목'+(hit.length?' ('+hit.map(function(r){return esc(r.name)+" "+r.hits.map(function(x){return x[0]}).join("·")}).join(", ")+')':''):'발표 자료를 올려 주시면 종목마다 투자 아이디어, 매수 조건, 매도 조건을 짧게 요약해 카드로 채웁니다. 자료에 매수가·목표가·손절가가 숫자로 있으면 현재가와 비교해 조건에 닿은 종목을 맨 앞에 표시합니다.';
   document.getElementById("noteBody").innerHTML=h;
+  var NF=document.getElementById("noteFilter"),cnt={all:has.length};G.forEach(function(g){cnt[g[3]]=has.filter(g[2]).length});
+  if(has.length){NF.innerHTML=[["all","전체"],["hold","보유"],["cand","후보"],["done","매도 종료"]].map(function(x,i){return'<button class="chip'+(i?"":" on")+'" data-f="'+x[0]+'">'+x[1]+' '+cnt[x[0]]+'</button>'}).join("");
+    NF.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;var f=b.getAttribute("data-f");[].forEach.call(NF.children,function(c){c.classList.toggle("on",c===b)});
+      var any=false;[].forEach.call(document.querySelectorAll("#noteBody .ngrp"),function(g){var on=f==="all"||g.getAttribute("data-g")===f;g.style.display=on?"":"none";if(on)any=true});
+      var em=document.getElementById("noteEmpty");if(!em){em=document.createElement("div");em.id="noteEmpty";em.className="dim";em.style.cssText="font-size:12px;margin-top:12px";document.getElementById("noteBody").appendChild(em)}
+      em.textContent=any?"":"이 구분에 등록된 자료가 아직 없습니다."})}
   document.getElementById("noteBody").addEventListener("click",function(e){var c=e.target.closest(".ncard");if(!c)return;var t=document.querySelector('.tile[data-c="'+c.getAttribute("data-code")+'"]');if(t)t.click()});
 }
 function start(d,m){D=d;M=m;build();quotes();kpis();signals();charts();extra();controls();table();notes()}
