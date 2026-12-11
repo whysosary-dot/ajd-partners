@@ -170,7 +170,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
   <section class="sec" id="earn">
     <h2>실적·컨센서스 <small>발표 종목과 보유 종목 · 네이버 증권 분기 실적과 증권사 컨센서스</small></h2>
     <div class="g2e">
-      <div class="panel"><h3>분기 영업이익 <small>최근 확정 분기의 전년 동기 대비, 다음 분기 컨센서스의 전분기 대비</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="earnChart"></canvas></div></div></div>
+      <div class="panel"><h3>분기 영업이익 <small>최근 확정 분기의 전분기 대비(실제)와 다음 분기 컨센서스의 전분기 대비 · 직전 분기가 적자면 빠짐</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="earnChart"></canvas></div></div></div>
       <div class="panel"><h3>목표주가 컨센서스 괴리 <small>증권사 목표주가 평균 ÷ 현재가 − 1 · 커버리지 없는 종목은 빠짐</small></h3><div class="pad"><div class="chartbox" style="height:340px"><canvas id="tpChart"></canvas></div></div></div>
     </div>
     <div class="panel" style="margin-top:12px"><h3>컨센서스 변화 <small>첫 기록일 대비 다음 분기 영업이익 컨센서스와 목표주가 평균의 변화</small></h3><div class="pad"><div id="revNote" class="dim" style="font-size:12px"></div><div class="chartbox" id="revBox" style="height:300px;display:none"><canvas id="revChart"></canvas></div></div></div>
@@ -395,13 +395,13 @@ function extra(){
   var up=S.filter(function(r){return r.after>0});
   document.getElementById("soldNote").textContent=S.length?"매도한 "+S.length+"종목 중 "+up.length+"종목이 매도 후 더 올랐습니다. 매도 후 수익률 평균 "+pct(avg(S.map(function(r){return r.after})))+", 중앙값 "+pct(S.map(function(r){return r.after}).sort(function(a,b){return a-b})[Math.floor(S.length/2)])+". 막대는 +300%에서 잘라 그렸고 실제 값은 막대에 올리면 보입니다.":"매도한 종목이 없습니다.";
 
-  var E=[];P.forEach(function(r){var q=r.m.q||[],a=q.filter(function(x){return!x.e});if(!a.length)return;var l=a[a.length-1],b=q.filter(function(x){return x.k===(+l.k.slice(0,4)-1)+l.k.slice(4)})[0],n=q.filter(function(x){return x.e})[0];
+  var E=[];P.forEach(function(r){var q=r.m.q||[],a=q.filter(function(x){return!x.e});if(!a.length)return;var l=a[a.length-1],b=a.length>1?a[a.length-2]:null,n=q.filter(function(x){return x.e})[0];
     var yoy=b&&b.op>0&&l.op!=null?(l.op/b.op-1)*100:null,nq=n&&l.op>0&&n.op!=null?(n.op/l.op-1)*100:null;if(yoy==null&&nq==null)return;E.push({r:r,l:l,b:b,n:n,yoy:yoy,nq:nq})});
   E.sort(function(a,b){return(b.yoy==null?-1e9:b.yoy)-(a.yoy==null?-1e9:a.yoy)});
   new Chart(document.getElementById("earnChart"),{type:"bar",data:{labels:E.map(function(e){return e.r.name}),datasets:[
-    {label:"최근 분기 YoY",data:E.map(function(e){return clip(e.yoy,-100,200)}),backgroundColor:"#0b1730"},
+    {label:"최근 분기 QoQ (실제)",data:E.map(function(e){return clip(e.yoy,-100,200)}),backgroundColor:"#0b1730"},
     {label:"다음 분기 컨센서스 QoQ",data:E.map(function(e){return clip(e.nq,-100,200)}),backgroundColor:"#2a9d8f"}]},
-    options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{label:function(c){var e=E[c.dataIndex];return c.datasetIndex?"다음 분기("+e.n.k+") 컨센서스 "+f0(e.n.op)+"억 · QoQ "+pp(e.nq):"최근 분기("+e.l.k+") 영업이익 "+f0(e.l.op)+"억 · YoY "+pp(e.yoy)}}}},
+    options:{maintainAspectRatio:false,plugins:{legend:lg,tooltip:{callbacks:{label:function(c){var e=E[c.dataIndex];return c.datasetIndex?"다음 분기("+e.n.k+") 컨센서스 "+f0(e.n.op)+"억 · QoQ "+pp(e.nq):"최근 분기("+e.l.k+") 영업이익 "+f0(e.l.op)+"억 · 직전 분기 "+(e.b?f0(e.b.op)+"억":"–")+" · QoQ "+pp(e.yoy)}}}},
       scales:{x:xt,y:{grid:grid,ticks:{callback:function(v){return v+"%"}}}}}});
 
   var T=P.filter(function(r){return r.m.tp&&r.price}).map(function(r){return{r:r,g:(r.m.tp/r.price-1)*100}}).sort(function(a,b){return b.g-a.g});
