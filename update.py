@@ -6,7 +6,7 @@ from pathlib import Path
 
 BASE = Path(__file__).parent.resolve()
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
-START = "20250102"
+START = "20260102"   # 시세 이력 시작일 (52주·이동평균 계산용으로 펀드 시작 1년 전부터)
 
 
 def get(url, raw=False):
@@ -101,18 +101,20 @@ def fund_index(data, out, today):
     기준가 = index_asof × (현금 비중 + Σ 종목 비중 × 현재가 ÷ asof 종가)"""
     f = data.get("fund") or {}
     p = BASE / "fund_history.json"
-    if not f.get("holdings") or not p.exists():
-        return
+    start = str(f.get("start") or "").replace("-", "")
+    kd = out["index"]["KOSPI"]["d"]
+    last = kd[-1] if kd else today
+    if not p.exists() or not start or last < start:
+        return                      # 펀드 시작일 전에는 기록하지 않는다
     growth = (f.get("cash_w") or 0) / 100
-    for h in f["holdings"]:
+    for h in f.get("holdings") or []:
         s = out["stocks"].get(h["code"])
         if not s or f["asof"] not in s["d"] or not s.get("price"):
             return
         growth += h["w"] / 100 * s["price"] / s["c"][s["d"].index(f["asof"])]
-    hist = json.loads(p.read_text())
-    last = s["d"][-1] if s["d"] else today
-    if last <= f["asof"]:
+    if f.get("holdings") and last <= f["asof"]:
         return
+    hist = json.loads(p.read_text())
     hist = [x for x in hist if x[0] < last] + [[last, round(f["index_asof"] * growth, 3)]]
     p.write_text(json.dumps(hist, separators=(",", ":")))
 

@@ -164,7 +164,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
   <section class="sec" id="fund">
     <h2>펀드 <small id="fundSub"></small></h2>
     <div class="g2r">
-      <div class="panel"><h3>기준가 추이 <small>2025-01-02 = 100, KOSPI·KOSDAQ 같은 날 기준</small></h3><div class="pad"><div class="chartbox"><canvas id="nav"></canvas></div></div></div>
+      <div class="panel"><h3>기준가 추이 <small><span id="navStart"></span> = 100, KOSPI·KOSDAQ 같은 날 기준</small></h3><div class="pad"><div class="chartbox"><canvas id="nav"></canvas></div></div></div>
       <div class="panel"><h3>현재 편입 비중 <small id="donutSub"></small></h3><div class="pad" style="padding-bottom:4px"><div class="chartbox" style="height:190px"><canvas id="donut"></canvas></div></div><table id="hold"></table></div>
     </div>
     <div class="g2e" style="margin-top:12px">
@@ -232,7 +232,7 @@ footer{margin-top:22px;font-size:11px;color:var(--faint);line-height:1.7}
 
   <footer>
     시세·밸류에이션·분기 실적: 네이버 증권(비공식 API), 평일 장 마감 후 자동 갱신. PER·EPS는 네이버 표기 기준이며 추정 PER은 컨센서스가 있는 종목만 표시됩니다.<br>
-    발표 종목의 기준일은 투표 결과를 반영해 매매하는 날이고 기준가는 그날 종가입니다. 2025년 종목은 기존 스터디 구글 시트에서 옮긴 것이라 기준가는 시트의 매수가, 기준일은 발표한 달의 첫 거래일입니다. 펀드 기준가와 투표 결과도 같은 시트에서 옮겼습니다. 월별 수익률은 2025년 8월까지 시트에 기록된 값이고(리밸런싱 시점 기준이라 달력 월말과 조금 다릅니다), 그 뒤는 일별 기준가의 월말 값으로 계산합니다. 2025년 9월 이후에는 투표가 없어 당시 편입 종목이 그대로 남아 있습니다.<br>
+    2027년 1월부터 새로 기록합니다. 발표 종목의 기준일은 투표 결과를 반영해 매매하는 날이고 기준가는 그날 종가입니다. 펀드 기준가는 시작일을 100으로 두고 편입 비중과 종가로 매일 계산합니다. 2025년 기록은 저장소의 archive/2025 폴더에 보관했습니다.<br>
     매도 후 추적의 매도일·매도가는 실제 체결 기록이 아니라 추정입니다(투표 상위 3개에서 빠진 다음 달 첫 거래일 종가). 보유 수익률은 보유 중이면 기준가 대비 현재가, 매도했으면 기준가 대비 추정 매도가입니다. 실적 발표 예정일은 자동으로 받을 수 있는 출처가 없어 표시하지 않습니다.<br>
     워치리스트의 언급 횟수와 첫 언급일은 2026년 스터디 대화에서 종목명·약칭을 문자열로 센 근사치입니다. 수익률은 기준일 종가 대비 단순 수익률이며 배당은 포함하지 않습니다.<br>
     이 페이지는 스터디 복기용 기록이며 투자 권유가 아닙니다.
@@ -303,7 +303,7 @@ function kpis(){
   var WL=ROWS,bad=WL.filter(function(r){return flags(r).bad.length>=2}).length;
   function k(l,v,s,c){return'<div class="kpi"><div class="l">'+l+'</div><div class="v '+(c||"")+'">'+v+'</div><div class="s">'+s+'</div></div>'}
   document.getElementById("kpis").innerHTML=
-    k("펀드 누적 수익률",pct(st.ret),"2025-01-02 이후",cls(st.ret))+
+    k("펀드 누적 수익률",pct(st.ret),((D.fund||{}).start||"")+" 이후",cls(st.ret))+
     k("같은 기간 KOSPI",pct(st.kospi),"펀드와의 차이 "+(st.ret!=null&&st.kospi!=null?((st.ret-st.kospi)*100).toFixed(1)+"%p":"–"),cls(st.kospi))+
     k("펀드 MDD",pct(st.mdd),"현재 고점 대비 "+pct(st.fromPeak),"down")+
     k("발표 종목 평균",pct(ap),"기준일 이후 · "+P.length+"종목",cls(ap))+
@@ -580,7 +580,20 @@ function notes(){
       em.textContent=any?"":"이 구분에 등록된 자료가 아직 없습니다."})}
   document.getElementById("noteBody").addEventListener("click",function(e){var c=e.target.closest(".ncard");if(!c)return;var t=document.querySelector('.tile[data-c="'+c.getAttribute("data-code")+'"]');if(t)t.click()});
 }
-function start(d,m){D=d;M=m;build();quotes();kpis();signals();charts();extra();controls();table();notes()}
+function emptyStates(){
+  // 기록이 아직 없는 차트는 빈 축 대신 안내 문구를 보여 준다
+  var st=(D.fund||{}).start||"",np=(D.picks||[]).length,nv=((D.fund||{}).votes||[]).length;
+  function blank(id,msg){var c=document.getElementById(id);if(!c)return;var ch=window.Chart&&Chart.getChart(c);if(ch)ch.destroy();
+    var box=c.closest(".chartbox")||c.parentNode;box.style.height="auto";box.innerHTML='<div class="dim" style="font-size:12.5px;padding:18px 4px">'+msg+'</div>'}
+  if(!FH.length){blank("nav","펀드 시작일("+st+") 이후 기준가가 매일 기록됩니다.");blank("monthly","첫 달이 지나면 월별 수익률이 그려집니다.")}
+  if(!nv){var v=document.getElementById("votes");if(v)v.parentNode.innerHTML='<div class="dim" style="font-size:12.5px;padding:18px 16px">첫 투표 결과를 알려주시면 여기에 월별 득표가 채워집니다.</div>'}
+  if(!np){blank("perfChart","발표 종목이 등록되면 기준일 이후 수익률과 같은 기간 KOSPI를 비교합니다.");blank("soldChart","편입했다가 판 종목이 생기면 보유 기간과 매도 후 수익률을 비교합니다.");
+    var sn=document.getElementById("soldNote");if(sn)sn.textContent="";
+    blank("tpChart","발표·보유 종목이 등록되면 증권사 목표주가와 현재가의 차이를 보여 줍니다.");
+    blank("revChart","발표·보유 종목이 등록되면 컨센서스 변화를 추적합니다.");var rn=document.getElementById("revNote");if(rn)rn.textContent="";
+    var qf=document.getElementById("qflow");if(qf)qf.innerHTML='<div class="dim" style="font-size:12.5px">발표·보유 종목이 등록되면 종목별 분기 영업이익 흐름이 그려집니다.</div>'}
+}
+function start(d,m){D=d;M=m;if(!(d.picks||[]).length)view="watch";var ns=document.getElementById("navStart");if(ns)ns.textContent=(d.fund||{}).start||"시작일";build();quotes();kpis();signals();charts();extra();controls();table();notes();emptyStates()}
 if(window.__AJD){FH=window.__AJD.fh||[];CH=window.__AJD.ch||[];start(window.__AJD.data,window.__AJD.market)}
 else Promise.all(["data.json","market.json","fund_history.json"].map(function(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}))
   .then(function(a){FH=a[2]||[];return fetch("consensus_history.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(c){CH=c||[];start(a[0],a[1])})}).catch(function(e){document.querySelector(".wrap").innerHTML='<div class="panel empty">데이터를 불러오지 못했습니다 ('+esc(e.message)+')</div>'});
