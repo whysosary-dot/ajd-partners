@@ -6,7 +6,8 @@ from pathlib import Path
 
 BASE = Path(__file__).parent.resolve()
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
-START = "20260102"   # 시세 이력 시작일 (52주·이동평균 계산용으로 펀드 시작 1년 전부터)
+# 시세 이력 시작일: 오늘에서 400일 전 (신호 지도의 1년 수익률·52주·이동평균 계산에 1년 남짓이 필요)
+START = (datetime.datetime.utcnow() + datetime.timedelta(hours=9) - datetime.timedelta(days=400)).strftime("%Y%m%d")
 
 
 def get(url, raw=False):
